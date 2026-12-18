@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Master Sistem Semakan Yuran &amp; Harga Buku KAFA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; }
+    .islamic-pattern {
+      background: linear-gradient(135deg, #063b2c 0%, #0f6b52 55%, #1a8f6f 100%);
+      background-image: radial-gradient(rgba(212, 175, 55, 0.16) 1px, transparent 1px),
+                        linear-gradient(135deg, #063b2c 0%, #0f6b52 55%, #1a8f6f 100%);
+      background-size: 24px 24px, 100% 100%;
+      border-bottom: 3px solid #c87d4b;
+    }
+    @media print { .no-print { display: none !important; } }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+  <header class="islamic-pattern text-white shadow-lg px-4 py-5 text-center">
+    <div class="max-w-5xl mx-auto space-y-2">
+      <div class="flex flex-wrap justify-between items-center gap-2 text-xs no-print">
+        <span id="hdr-session-badge" class="px-3 py-1 rounded-full bg-white/10 border border-amber-300/40 text-amber-200 font-semibold">Sesi 2027 • Master Yuran (Kosong)</span>
+        <button type="button" onclick="openTeacherLogin()" class="px-3.5 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-bold cursor-pointer">
+          Akses Khas Guru
+        </button>
+      </div>
+      <div class="flex justify-center gap-3 pt-1">
+        <img src="logo.png" alt="Logo Sekolah" onerror="this.style.display='none'" class="w-16 h-16 rounded-full bg-white p-1 border-2 border-amber-400 object-contain" />
+        <img src="logo-jakim.png" alt="Lencana JAKIM" onerror="this.style.display='none'" class="w-16 h-16 rounded-full bg-white p-1 border-2 border-amber-400 object-contain" />
+      </div>
+      <p id="hdr-jawi" class="text-2xl font-bold text-amber-300" style="font-family:'Noto Naskh Arabic',serif;" dir="rtl">نام سکوله دسيني</p>
+      <h1 id="hdr-school" class="text-lg sm:text-2xl font-extrabold uppercase tracking-wide">NAMA SEKOLAH KAFA ANDA</h1>
+      <p id="hdr-meta" class="text-xs text-blue-100">POSKOD, BANDAR, NEGERI • KOD SEKOLAH: — • KOD UPKK: —</p>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 space-y-5">
+    <!-- Semakan Ibu Bapa -->
+    <section id="sec-parent" class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm max-w-2xl mx-auto space-y-4">
+      <div class="text-center space-y-1">
+        <h2 class="text-lg font-extrabold text-slate-900">Semakan Yuran &amp; Harga Buku KAFA</h2>
+        <p class="text-xs text-slate-500">Masukkan 12 digit No. Kad Pengenalan / MyKid murid untuk menyemak status yuran.</p>
+      </div>
+      <form onsubmit="handleParentLookup(event)" class="flex flex-col sm:flex-row gap-2">
+        <input id="parent-ic" type="text" inputmode="numeric" required placeholder="Contoh: 181210030124" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:border-blue-700" />
+        <button type="submit" class="px-5 py-2.5 rounded-xl bg-[#0f6b52] hover:bg-[#1a8f6f] text-white text-sm font-bold cursor-pointer">Semak Yuran</button>
+      </form>
+      <div id="parent-result" class="hidden pt-3 border-t border-slate-100 text-sm"></div>
+    </section>
+
+    <!-- Panel Guru (Tersembunyi sehingga log masuk) -->
+    <section id="sec-teacher" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-2 no-print">
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="showTab('murid')" class="px-3 py-1.5 rounded-lg bg-[#0f6b52] text-amber-300 text-xs font-bold cursor-pointer">Murid &amp; Bayaran</button>
+          <button type="button" onclick="showTab('tetapan')" class="px-3 py-1.5 rounded-lg bg-slate-100 text-slate-800 text-xs font-bold cursor-pointer">Tetapan Sekolah &amp; Sync</button>
+          <button type="button" onclick="window.print()" class="px-3 py-1.5 rounded-lg bg-emerald-700 text-white text-xs font-bold cursor-pointer">Cetak</button>
+        </div>
+        <button type="button" onclick="logoutTeacher()" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-bold cursor-pointer">Keluar Mod Guru</button>
+      </div>
+
+      <div id="tab-murid" class="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-4">
+        <h3 class="text-base font-bold text-slate-900">Tambah Murid &amp; Rekod Bayaran</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs">
+          <input id="m-name" placeholder="Nama Murid" class="px-3 py-2 border rounded-lg font-semibold" />
+          <input id="m-ic" placeholder="No. MyKid / KP" class="px-3 py-2 border rounded-lg font-semibold" />
+          <input id="m-class" placeholder="Kelas (cth: 1 Syafie)" class="px-3 py-2 border rounded-lg font-semibold" />
+          <button type="button" onclick="addStudent()" class="px-3 py-2 rounded-lg bg-[#0f6b52] text-white font-bold cursor-pointer">+ Tambah Murid</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700">
+                <th class="border p-2">Nama Murid</th>
+                <th class="border p-2">No. KP</th>
+                <th class="border p-2">Kelas</th>
+                <th class="border p-2 text-right">Dibayar (RM)</th>
+                <th class="border p-2 text-center no-print">Tindakan</th>
+              </tr>
+            </thead>
+            <tbody id="tbody-murid"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="tab-tetapan" class="hidden bg-white rounded-2xl p-5 border border-slate-200 shadow-sm space-y-3 text-xs">
+        <h3 class="text-base font-bold text-slate-900">Tetapan Sekolah, Bank &amp; Pangkalan Data</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <input id="cfg-school" placeholder="Nama Sekolah" class="px-3 py-2 border rounded-lg font-semibold" />
+          <input id="cfg-jawi" placeholder="Nama Jawi Sekolah" dir="rtl" class="px-3 py-2 border rounded-lg font-semibold" />
+          <input id="cfg-addr" placeholder="Alamat Sekolah" class="px-3 py-2 border rounded-lg font-semibold" />
+          <input id="cfg-code" placeholder="Kod Sekolah" class="px-3 py-2 border rounded-lg font-semibold" />
+          <input id="cfg-bank" placeholder="Nama Bank &amp; No. Akaun" class="px-3 py-2 border rounded-lg font-semibold" />
+          <input id="cfg-exec" placeholder="URL Web App Google Apps Script (/exec)" class="px-3 py-2 border rounded-lg font-semibold" />
+          <input id="cfg-pin" type="password" placeholder="Kata Laluan Guru Baharu (lalai: Soi2003)" class="px-3 py-2 border rounded-lg font-semibold" />
+        </div>
+        <button type="button" onclick="saveConfig()" class="px-4 py-2 rounded-lg bg-[#0f6b52] text-white font-bold cursor-pointer">Simpan Tetapan</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal Log Masuk Guru -->
+  <div id="modal-login" class="no-print hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-sm w-full overflow-hidden">
+      <div class="bg-[#0f6b52] text-white px-5 py-3 flex justify-between items-center font-bold text-sm">
+        <span>Akses Khas Guru</span>
+        <button type="button" onclick="closeTeacherLogin()" class="text-white text-lg cursor-pointer">&times;</button>
+      </div>
+      <form onsubmit="verifyTeacher(event)" class="p-5 space-y-3 text-xs">
+        <input id="login-pin" type="password" required placeholder="Masukkan kata laluan guru..." class="w-full px-3 py-2.5 border rounded-xl text-sm font-bold text-center" />
+        <p id="login-err" class="hidden text-rose-600 font-semibold text-center">Kata laluan tidak sah.</p>
+        <button type="submit" class="w-full py-2.5 rounded-xl bg-[#0f6b52] text-white font-bold text-sm cursor-pointer">Log Masuk</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const KEY = 'kafa_master_yuran_v1';
+    const DEFAULT_PIN = 'Soi2003';
+    const SPECIAL_CODE = '0707';
+    let state = {
+      cfg: { school: 'NAMA SEKOLAH KAFA ANDA', jawi: 'نام سکوله دسيني', addr: 'POSKOD, BANDAR, NEGERI', code: '—', bank: '—', exec: '', pin: DEFAULT_PIN },
+      students: []
+    };
+    try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.cfg) state = Object.assign(state, s); } catch (e) {}
+    function persist() { localStorage.setItem(KEY, JSON.stringify(state)); render(); }
+    function render() {
+      document.getElementById('hdr-school').textContent = state.cfg.school;
+      document.getElementById('hdr-jawi').textContent = state.cfg.jawi;
+      document.getElementById('hdr-meta').textContent = `${state.cfg.addr} • KOD SEKOLAH: ${state.cfg.code}`;
+      const tb = document.getElementById('tbody-murid');
+      tb.innerHTML = state.students.map((s, i) => `
+        <tr>
+          <td class="border p-2 font-semibold">${s.name}</td>
+          <td class="border p-2">${s.ic}</td>
+          <td class="border p-2">${s.cls}</td>
+          <td class="border p-2 text-right font-bold text-emerald-700">${Number(s.paid || 0).toFixed(2)}</td>
+          <td class="border p-2 text-center no-print space-x-1">
+            <button type="button" onclick="recordPay(${i})" class="px-2 py-1 rounded bg-emerald-600 text-white font-bold cursor-pointer">+RM</button>
+            <button type="button" onclick="delStu(${i})" class="px-2 py-1 rounded bg-rose-600 text-white font-bold cursor-pointer">Padam</button>
+          </td>
+        </tr>`).join('') || '<tr><td colspan="5" class="border p-4 text-center text-slate-400">Belum ada rekod murid.</td></tr>';
+    }
+    window.openTeacherLogin = () => { document.getElementById('login-pin').value = ''; document.getElementById('login-err').classList.add('hidden'); document.getElementById('modal-login').classList.remove('hidden'); };
+    window.closeTeacherLogin = () => { document.getElementById('modal-login').classList.add('hidden'); };
+    window.verifyTeacher = (e) => {
+      e.preventDefault();
+      const v = document.getElementById('login-pin').value.trim();
+      if (v === (state.cfg.pin || DEFAULT_PIN) || v === SPECIAL_CODE) {
+        closeTeacherLogin();
+        document.getElementById('sec-teacher').classList.remove('hidden');
+        document.getElementById('cfg-school').value = state.cfg.school;
+        document.getElementById('cfg-jawi').value = state.cfg.jawi;
+        document.getElementById('cfg-addr').value = state.cfg.addr;
+        document.getElementById('cfg-code').value = state.cfg.code;
+        document.getElementById('cfg-bank').value = state.cfg.bank;
+        document.getElementById('cfg-exec').value = state.cfg.exec;
+      } else {
+        document.getElementById('login-err').classList.remove('hidden');
+      }
+    };
+    window.logoutTeacher = () => { document.getElementById('sec-teacher').classList.add('hidden'); };
+    window.showTab = (t) => {
+      document.getElementById('tab-murid').classList.toggle('hidden', t !== 'murid');
+      document.getElementById('tab-tetapan').classList.toggle('hidden', t !== 'tetapan');
+    };
+    window.addStudent = () => {
+      const name = document.getElementById('m-name').value.trim();
+      const ic = document.getElementById('m-ic').value.replace(/[^0-9]/g, '');
+      const cls = document.getElementById('m-class').value.trim();
+      if (!name || !ic) return;
+      state.students.push({ name, ic, cls: cls || '-', paid: 0 });
+      document.getElementById('m-name').value = '';
+      document.getElementById('m-ic').value = '';
+      persist();
+    };
+    window.recordPay = (i) => {
+      const amt = parseFloat(prompt('Masukkan jumlah bayaran (RM):', '15'));
+      if (!isNaN(amt) && amt > 0) { state.students[i].paid = Number(state.students[i].paid || 0) + amt; persist(); }
+    };
+    window.delStu = (i) => { if (confirm('Padam rekod murid ini?')) { state.students.splice(i, 1); persist(); } };
+    window.saveConfig = () => {
+      state.cfg.school = document.getElementById('cfg-school').value.trim() || state.cfg.school;
+      state.cfg.jawi = document.getElementById('cfg-jawi').value.trim() || state.cfg.jawi;
+      state.cfg.addr = document.getElementById('cfg-addr').value.trim() || state.cfg.addr;
+      state.cfg.code = document.getElementById('cfg-code').value.trim() || '—';
+      state.cfg.bank = document.getElementById('cfg-bank').value.trim() || '—';
+      state.cfg.exec = document.getElementById('cfg-exec').value.trim();
+      const p = document.getElementById('cfg-pin').value.trim();
+      if (p) state.cfg.pin = p;
+      persist();
+      alert('Tetapan disimpan.');
+    };
+    window.handleParentLookup = (e) => {
+      e.preventDefault();
+      const ic = document.getElementById('parent-ic').value.replace(/[^0-9]/g, '');
+      const s = state.students.find(x => x.ic === ic);
+      const box = document.getElementById('parent-result');
+      box.classList.remove('hidden');
+      if (!s) { box.innerHTML = '<p class="text-rose-600 font-semibold text-center">Tiada rekod murid ditemui.</p>'; return; }
+      box.innerHTML = `<div class="p-3 rounded-xl bg-slate-50 border space-y-1">
+        <p class="font-bold text-slate-900">${s.name} (${s.cls})</p>
+        <p class="text-xs text-slate-600">Jumlah Telah Dibayar: <strong class="text-emerald-700">RM ${Number(s.paid || 0).toFixed(2)}</strong></p>
+        <p class="text-xs text-slate-500">Maklumat Akaun: ${state.cfg.bank}</p>
+      </div>`;
+    };
+    render();
+  </script>
+</body>
+</html>

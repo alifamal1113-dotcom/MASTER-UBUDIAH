@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>Master Sistem Semakan Keputusan Peperiksaan KAFA</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            royal: { 950: '#063b2c', 900: '#0f6b52', 800: '#1a8f6f', 100: '#fdf2ea', 50: '#eef6f3' },
+            gold: { 500: '#c87d4b', 400: '#f0b68a', 100: '#fdf2ea' }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    html, body { max-width: 100vw; overflow-x: hidden; }
+    .islamic-pattern {
+      background-color: #0f6b52;
+      background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23D4AF37' stroke-width='0.8' stroke-opacity='0.16'%3E%3Cpolygon points='30,2 38,22 58,30 38,38 30,58 22,38 2,30 22,22'/%3E%3C/g%3E%3C/svg%3E");
+    }
+    @media print { .no-print { display: none !important; } }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+  <div class="no-print bg-royal-950 text-white border-b border-gold-500/40 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+    <span class="font-bold text-gold-400">MASTER SISTEM SEMAKAN PEPERIKSAAN KAFA (KOSONG)</span>
+    <button type="button" onclick="openTeacherAuth()" class="px-3 py-1.5 rounded-lg bg-royal-800 hover:bg-royal-700 text-gold-400 border border-gold-500/40 font-bold">
+      Mod Guru / Import Data
+    </button>
+  </div>
+
+  <header class="islamic-pattern text-white border-b-4 border-gold-500 py-6 px-4 text-center">
+    <div class="max-w-4xl mx-auto space-y-2">
+      <div class="flex justify-center gap-4">
+        <img id="hdr-logo" src="logo.png" alt="Logo Sekolah" onerror="this.style.display='none'" class="w-16 h-16 rounded-xl bg-white p-1 border-2 border-gold-400 object-contain" />
+        <img id="hdr-jakim" src="logo-jakim.png" alt="Lencana JAKIM" onerror="this.style.display='none'" class="w-16 h-16 rounded-xl bg-white p-1 border-2 border-gold-400 object-contain" />
+      </div>
+      <p id="hdr-jawi" class="text-2xl font-bold text-gold-400" dir="rtl">نام سکوله دسيني</p>
+      <h1 id="hdr-name" class="text-xl sm:text-2xl font-extrabold uppercase">NAMA SEKOLAH KAFA ANDA</h1>
+      <p id="hdr-addr" class="text-xs sm:text-sm text-gold-100 uppercase">POSKOD, BANDAR, NEGERI</p>
+      <div class="flex flex-wrap justify-center gap-2 text-[11px] font-bold">
+        <span id="hdr-code" class="px-3 py-0.5 rounded-full bg-royal-950/70 border border-gold-400/40">KOD SEKOLAH: —</span>
+        <span id="hdr-upkk" class="px-3 py-0.5 rounded-full bg-royal-950/70 border border-gold-400/40">KOD PUSAT UPKK: —</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-4xl w-full mx-auto p-4 space-y-5">
+    <section class="bg-white rounded-2xl shadow border border-slate-200 overflow-hidden">
+      <div class="bg-royal-900 text-white px-5 py-3 flex items-center justify-between text-xs sm:text-sm font-extrabold">
+        <span>SEMAKAN SULIT NO. KAD PENGENALAN</span>
+        <span id="record-count" class="px-2.5 py-0.5 rounded-full bg-royal-950 text-gold-400 border border-gold-400/40">0 Rekod Murid</span>
+      </div>
+      <form onsubmit="handleParentSearch(event)" class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-extrabold text-royal-900 mb-1">Pilih Peperiksaan</label>
+          <select id="exam-select" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-200 font-bold text-sm bg-royal-50"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-extrabold text-royal-900 mb-1">No. Kad Pengenalan Murid</label>
+          <input id="ic-input" type="text" inputmode="numeric" oninput="this.value=this.value.replace(/[^0-9]/g,'')" placeholder="Contoh: 160512065432" class="w-full px-4 py-3 rounded-xl border-2 border-slate-300 font-bold text-base" />
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl bg-royal-900 hover:bg-royal-800 text-white font-extrabold text-sm">
+          SEMAK KEPUTUSAN PEPERIKSAAN
+        </button>
+      </form>
+    </section>
+
+    <section id="slip-box" class="hidden bg-white rounded-2xl shadow border-2 border-royal-900 p-5 space-y-4">
+      <div class="flex items-center justify-between border-b pb-2">
+        <div>
+          <h2 id="slip-name" class="text-lg font-extrabold text-royal-950 uppercase">-</h2>
+          <p id="slip-meta" class="text-xs text-slate-600 font-semibold">-</p>
+        </div>
+        <button type="button" onclick="window.print()" class="no-print px-3 py-1.5 rounded-lg bg-gold-500 text-royal-950 font-extrabold text-xs">Print Slip</button>
+      </div>
+      <table class="w-full border-collapse text-xs">
+        <thead>
+          <tr class="bg-royal-900 text-white">
+            <th class="border p-2 text-left">MATA PELAJARAN</th>
+            <th class="border p-2 text-center">MARKAH</th>
+            <th class="border p-2 text-center">GRED</th>
+          </tr>
+        </thead>
+        <tbody id="slip-rows"></tbody>
+      </table>
+      <div class="flex justify-between items-center text-xs font-extrabold text-royal-900 bg-royal-50 p-3 rounded-xl">
+        <span id="slip-total">Jumlah: 0</span>
+        <span id="slip-pct">Peratus: 0%</span>
+      </div>
+    </section>
+  </main>
+
+  <div id="teacher-panel" class="no-print hidden fixed inset-0 z-50 bg-slate-900/70 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden max-h-[90dvh] flex flex-col">
+      <div class="bg-royal-900 text-white px-5 py-3 flex items-center justify-between">
+        <span class="font-extrabold text-sm text-gold-400">Panel Guru — Master Exam</span>
+        <button type="button" onclick="closeTeacherPanel()" class="text-white font-bold text-lg">&times;</button>
+      </div>
+      <div id="pin-gate" class="p-6 space-y-3 text-center">
+        <p class="text-sm font-bold text-royal-900">Masukkan Kata Laluan Guru</p>
+        <input id="pin-input" type="password" placeholder="Kata laluan..." class="w-full max-w-xs px-3 py-2.5 border-2 rounded-xl text-center font-bold" />
+        <div>
+          <button type="button" onclick="verifyPin()" class="px-5 py-2.5 rounded-xl bg-royal-900 text-white font-extrabold text-xs">Log Masuk</button>
+        </div>
+      </div>
+      <div id="teacher-tools" class="hidden p-5 overflow-y-auto space-y-4 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <input id="cfg-name" placeholder="Nama Sekolah" class="px-3 py-2 border rounded-lg font-semibold" />
+          <input id="cfg-jawi" placeholder="Nama Jawi" dir="rtl" class="px-3 py-2 border rounded-lg font-semibold" />
+          <input id="cfg-addr" placeholder="Alamat Sekolah" class="px-3 py-2 border rounded-lg font-semibold" />
+          <input id="cfg-code" placeholder="Kod Sekolah" class="px-3 py-2 border rounded-lg font-semibold" />
+          <input id="cfg-upkk" placeholder="Kod Pusat UPKK" class="px-3 py-2 border rounded-lg font-semibold" />
+          <input id="cfg-cloud" placeholder="URL Web App Google Apps Script (/exec)" class="px-3 py-2 border rounded-lg font-semibold" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t">
+          <input id="cfg-teacher-pin" type="password" placeholder="Kata Laluan Guru Baharu (selaras)" class="px-3 py-2 border rounded-lg font-semibold" />
+          <input id="cfg-special-code" type="password" placeholder="Kod Akses Khas Baharu (selaras)" class="px-3 py-2 border rounded-lg font-semibold" />
+        </div>
+        <button type="button" onclick="saveSchoolConfig()" class="px-4 py-2 rounded-lg bg-royal-900 text-white font-extrabold">Simpan Maklumat &amp; Kata Laluan</button>
+
+        <div class="border-t pt-3 space-y-2">
+          <p class="font-extrabold text-royal-900">Import CSV Markah Murid (Nama, No KP, Kelas, 7 Subjek)</p>
+          <textarea id="csv-input" rows="4" placeholder="ALI BIN ABU,160512065432,1 SYAFIE,85,80,78,82,88,84,80" class="w-full p-2.5 border rounded-xl font-mono"></textarea>
+          <button type="button" onclick="importCsv()" class="px-4 py-2 rounded-lg bg-emerald-700 text-white font-extrabold">Import &amp; Simpan</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const MASTER_EXAM_KEY = 'kafa_master_exam_state_v1';
+    const DEFAULT_PIN = 'Soi2003';
+    const SUBJECTS = ['Al-Quran','Akidah','Ibadah','Sirah','Adab','Jawi dan Khat','Lughah Al-Quran'];
+    let state = {
+      school: { name:'NAMA SEKOLAH KAFA ANDA', jawi:'نام سکوله دسيني', addr:'POSKOD, BANDAR, NEGERI', code:'—', upkk:'—', cloudUrl:'' },
+      exams: [{ id:'exam_1', title:'Peperiksaan Sesi Semasa', students: [] }]
+    };
+    function loadState() {
+      try {
+        const s = JSON.parse(localStorage.getItem(MASTER_EXAM_KEY) || 'null');
+        if (s && s.school && Array.isArray(s.exams)) state = s;
+      } catch (e) {}
+      renderHeader();
+    }
+    function saveState() {
+      localStorage.setItem(MASTER_EXAM_KEY, JSON.stringify(state));
+      renderHeader();
+    }
+    function renderHeader() {
+      const sc = state.school;
+      document.getElementById('hdr-name').textContent = sc.name || 'NAMA SEKOLAH KAFA ANDA';
+      document.getElementById('hdr-jawi').textContent = sc.jawi || 'نام سکوله دسيني';
+      document.getElementById('hdr-addr').textContent = sc.addr || 'POSKOD, BANDAR, NEGERI';
+      document.getElementById('hdr-code').textContent = 'KOD SEKOLAH: ' + (sc.code || '—');
+      document.getElementById('hdr-upkk').textContent = 'KOD PUSAT UPKK: ' + (sc.upkk || '—');
+      const sel = document.getElementById('exam-select');
+      sel.innerHTML = state.exams.map(e => `<option value="${e.id}">${e.title} (${e.students.length} Murid)</option>`).join('');
+      const total = state.exams.reduce((a,b)=>a+(b.students?.length||0),0);
+      document.getElementById('record-count').textContent = `${total} Rekod Murid`;
+    }
+    function openTeacherAuth() {
+      document.getElementById('teacher-panel').classList.remove('hidden');
+      document.getElementById('pin-gate').classList.remove('hidden');
+      document.getElementById('teacher-tools').classList.add('hidden');
+    }
+    function closeTeacherPanel() { document.getElementById('teacher-panel').classList.add('hidden'); }
+    const STORAGE_KEY_AUTH = 'kafa_master_auth_v1';
+    function getAuthConfig() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY_AUTH) || 'null');
+        if (raw && raw.teacherPin && raw.specialCode) return raw;
+      } catch (e) {}
+      return { teacherPin: DEFAULT_PIN, specialCode: '0707' };
+    }
+    function saveAuthConfig(teacherPin, specialCode) {
+      localStorage.setItem(STORAGE_KEY_AUTH, JSON.stringify({ teacherPin, specialCode }));
+    }
+    function verifyPin() {
+      const p = document.getElementById('pin-input').value.trim();
+      const auth = getAuthConfig();
+      if (p === auth.teacherPin || p === auth.specialCode) {
+        document.getElementById('pin-gate').classList.add('hidden');
+        document.getElementById('teacher-tools').classList.remove('hidden');
+        cfg-name.value = state.school.name; cfg-jawi.value = state.school.jawi; cfg-addr.value = state.school.addr;
+        cfg-code.value = state.school.code; cfg-upkk.value = state.school.upkk; cfg-cloud.value = state.school.cloudUrl || '';
+        const auth = getAuthConfig();
+        document.getElementById('cfg-teacher-pin').value = auth.teacherPin;
+        document.getElementById('cfg-special-code').value = auth.specialCode;
+      } else { alert('Kata laluan tidak sah.'); }
+    }
+    function saveSchoolConfig() {
+      state.school = {
+        name: document.getElementById('cfg-name').value.trim() || 'NAMA SEKOLAH KAFA ANDA',
+        jawi: document.getElementById('cfg-jawi').value.trim() || 'نام سکوله دسيني',
+        addr: document.getElementById('cfg-addr').value.trim() || 'POSKOD, BANDAR, NEGERI',
+        code: document.getElementById('cfg-code').value.trim() || '—',
+        upkk: document.getElementById('cfg-upkk').value.trim() || '—',
+        cloudUrl: document.getElementById('cfg-cloud').value.trim()
+      };
+      const newPin = (document.getElementById('cfg-teacher-pin')?.value || '').trim();
+      const newSpecial = (document.getElementById('cfg-special-code')?.value || '').trim();
+      const curAuth = getAuthConfig();
+      const finalPin = newPin || curAuth.teacherPin;
+      const finalSpecial = newSpecial || curAuth.specialCode;
+      saveAuthConfig(finalPin, finalSpecial);
+      try { localStorage.setItem('kafa_master_special_code_v1', finalSpecial); } catch (e) {}
+      saveState();
+      alert('Maklumat sekolah & kata laluan selaras disimpan.');
+    }
+    function importCsv() {
+      const lines = (document.getElementById('csv-input').value || '').trim().split(/
+?
+/).filter(Boolean);
+      const ex = state.exams[0];
+      lines.forEach(line => {
+        const cols = line.split(',').map(x=>x.trim());
+        if (cols.length < 3) return;
+        const nama = cols[0].toUpperCase();
+        const ic = cols[1].replace(/[^0-9]/g,'');
+        const kelas = (cols[2]||'').toUpperCase();
+        const marks = SUBJECTS.map((_,i)=>cols[3+i]||'TH');
+        const idx = ex.students.findIndex(s=>s.ic===ic);
+        const rec = { nama, ic, kelas, marks };
+        if (idx>=0) ex.students[idx]=rec; else ex.students.push(rec);
+      });
+      saveState();
+      alert(`Berjaya import ${lines.length} baris.`);
+    }
+    function gradeOf(v) {
+      if (String(v).toUpperCase()==='TH' || v==='') return 'TH';
+      const n = Number(v);
+      if (n>=80) return 'A'; if (n>=60) return 'B'; if (n>=40) return 'C'; return 'D';
+    }
+    function handleParentSearch(e) {
+      e.preventDefault();
+      const ic = document.getElementById('ic-input').value.replace(/[^0-9]/g,'');
+      const examId = document.getElementById('exam-select').value;
+      const ex = state.exams.find(x=>x.id===examId) || state.exams[0];
+      const stu = (ex.students||[]).find(s=>s.ic===ic);
+      if (!stu) { alert('Rekod tidak ditemui.'); return; }
+      document.getElementById('slip-box').classList.remove('hidden');
+      document.getElementById('slip-name').textContent = stu.nama;
+      document.getElementById('slip-meta').textContent = `No. KP: ${stu.ic} • Kelas: ${stu.kelas} • ${ex.title}`;
+      let sum = 0, cnt = 0;
+      document.getElementById('slip-rows').innerHTML = SUBJECTS.map((sub,i)=>{
+        const m = stu.marks[i] ?? 'TH';
+        if (m !== 'TH' && !Number.isNaN(Number(m))) { sum += Number(m); cnt++; }
+        return `<tr><td class="border p-2 font-semibold">${sub}</td><td class="border p-2 text-center font-bold">${m}</td><td class="border p-2 text-center font-extrabold">${gradeOf(m)}</td></tr>`;
+      }).join('');
+      const max = SUBJECTS.length * 100;
+      const pct = cnt ? ((sum/max)*100).toFixed(2) : '0.00';
+      document.getElementById('slip-total').textContent = `Jumlah: ${sum}/${max}`;
+      document.getElementById('slip-pct').textContent = `Peratus: ${pct}%`;
+    }
+    loadState();
+  </script>
+</body>
+</html>
